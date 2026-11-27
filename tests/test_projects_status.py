@@ -317,7 +317,7 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(len(api.milestones("geckoes/temperature-monitor")), 101)
             self.assertIn("state=all", request.call_args_list[0].args[0])
             self.assertIn("page=2", request.call_args_list[1].args[0])
-            self.assertFalse(request.call_args.kwargs["authenticated"])
+            self.assertNotIn("authenticated", request.call_args.kwargs)
 
     def test_graphql_errors_fail_even_with_partial_data(self):
         api = GitHub("test-only-token")

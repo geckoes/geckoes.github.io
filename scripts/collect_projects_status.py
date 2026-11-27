@@ -229,7 +229,11 @@ class GitHub:
             with urlopen(request, timeout=30) as response:
                 return json.load(response)
         except HTTPError as error:
-            raise DataError(f"GitHub API returned HTTP {error.code}; check access and rate limits") from None
+            endpoint = url.removeprefix("https://api.github.com").split("?", 1)[0]
+            remaining = error.headers.get("X-RateLimit-Remaining") if error.headers else None
+            detail = f" (rate limit remaining: {remaining})" if remaining is not None else ""
+            raise DataError(f"GitHub API returned HTTP {error.code} for {endpoint}{detail}; "
+                            "check access and rate limits") from None
         except (URLError, TimeoutError, json.JSONDecodeError) as error:
             raise DataError(f"GitHub API request failed ({type(error).__name__})") from None
 
@@ -257,10 +261,11 @@ class GitHub:
         results = []
         page = 1
         while True:
+            # Authenticated so the 5000/h per-token limit applies instead of the
+            # 60/h per-IP anonymous limit shared by GitHub-hosted runners.
             # Public repository reads need no extra PAT scope.
             batch = self.request(
                 f"https://api.github.com/repos/{repository}/milestones?state=all&per_page=100&page={page}",
-                authenticated=False,
             )
             require(isinstance(batch, list), "Invalid milestones API response")
             results.extend(batch)
