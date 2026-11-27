@@ -14,8 +14,10 @@ in source code, JSON, browser code, or command-line arguments.
 
 GitHub currently lists user-owned Projects as unsupported by fine-grained PATs.
 The workflow's `GITHUB_TOKEN` cannot access Projects. The collector reads public
-repository milestones without authentication, so no `repo`, `public_repo`,
-`project` (write), or `workflow` scope is needed. Private repositories are not
+repository milestones with the same token: any classic PAT can read public
+repositories, so no `repo`, `public_repo`, `project` (write), or `workflow`
+scope is needed. Authenticating avoids the 60 requests/hour anonymous limit,
+which is per IP and shared by GitHub-hosted runners (HTTP 403 when exhausted). Private repositories are not
 supported by this minimal configuration.
 
 Official references, checked 2026-10-04:
