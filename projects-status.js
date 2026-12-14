@@ -34,6 +34,8 @@
     require(typeof data.source.title === "string" && data.source.title.length > 0);
     require(typeof data.updated_at === "string" && Number.isFinite(Date.parse(data.updated_at)));
     const priorities = ["PRIMARY", "NEXT", "INCUBATING"];
+    const priorityLabels = { PRIMARY: "Current focus", NEXT: "Up next", INCUBATING: "Exploring" };
+    const phaseLabels = { DISCOVERY: "Planning", DEVELOPMENT: "In development" };
     const fragment = document.createDocumentFragment();
 
     data.projects.forEach((project, index) => {
@@ -43,7 +45,8 @@
       require(project.target === null || (typeof project.target === "string" && project.target.length > 0));
       require(project.repository_url === null || typeof project.repository_url === "string");
       const card = element("article", undefined, "status-project");
-      card.append(element("p", `${project.priority} · ${project.phase}`, "status-badges"));
+      card.append(element("p", `${priorityLabels[project.priority]} · ${phaseLabels[project.phase]}`,
+        "status-badges"));
       const heading = element("h4");
       heading.append(project.repository_url ? link(project.project, project.repository_url)
         : element("span", project.project));
@@ -106,6 +109,10 @@
       return response.json();
     })
     .then(render)
-    .catch(() => container.replaceChildren(element("p",
-      "Portfolio status is temporarily unavailable.", "status-note")));
+    .catch(() => {
+      container.replaceChildren(element("p",
+        "Portfolio status is temporarily unavailable.", "status-note"));
+      // Visitors should not see a broken widget: hide the whole roadmap block.
+      if (container.parentElement) container.parentElement.hidden = true;
+    });
 })();

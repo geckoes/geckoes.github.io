@@ -2,8 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://filippotaiuti.dev/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://filippotaiuti.dev/cv/en.html</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://filippotaiuti.dev/cv/it.html</loc>
+    <lastmod>2026-12-14</lastmod>
   </url>
 </urlset>

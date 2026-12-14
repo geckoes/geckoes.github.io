@@ -52,10 +52,33 @@ jobs:
         run: |
           mkdir _site
           cp index.html style.css projects-status.js CNAME robots.txt sitemap.xml og.png _site/
+          mkdir _site/cv
+          cp cv/cv.css cv/en.html cv/it.html _site/cv/
+      - name: Generate CV PDFs
+        run: |
+          for lang in EN IT; do
+            page="_site/cv/$(echo "$lang" | tr 'A-Z' 'a-z').html"
+            pdf="_site/cv/Filippo_Taiuti_CV_${lang}.pdf"
+            google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer \
+              --print-to-pdf="$pdf" "file://$PWD/$page"
+            test -s "$pdf"
+          done
+      # The roadmap widget is optional: a Project board problem must not block
+      # publishing the rest of the site. The page hides the widget when its JSON
+      # is missing, and the warning below keeps the failure visible in the run.
       - name: Collect and validate GitHub data
+        id: collect
+        continue-on-error: true
         env:
           PORTFOLIO_READ_TOKEN: ${{ secrets.PORTFOLIO_READ_TOKEN }}
         run: python scripts/collect_projects_status.py --output _site/projects-status.json
+      - name: Report roadmap collection failure
+        if: steps.collect.outcome == 'failure'
+        run: |
+          rm -f _site/projects-status.json
+          echo "::warning title=Roadmap not published::Project board data failed validation; the site was deployed without the roadmap widget. See the 'Collect and validate GitHub data' step."
+          echo "### Roadmap not published" >> "$GITHUB_STEP_SUMMARY"
+          echo "Project board data failed validation; the site was deployed without the roadmap widget." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

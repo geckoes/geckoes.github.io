@@ -101,7 +101,7 @@ and priority-ordered `projects`. Each project contains metadata,
 All API results are validated before an atomic JSON replacement. HTTP/network
 errors, GraphQL errors (including partial results), missing metadata, unexpected
 priorities/phases, unknown targets and ambiguous/missing milestones fail with a
-nonzero exit. Neither the output nor the previous Pages deployment is replaced.
+nonzero exit and never write partial output.
 
 The token is used only in the GraphQL Authorization header. Public output uses
 an explicit field allowlist, and collection refuses to write JSON containing the
@@ -110,9 +110,13 @@ redact the exact token before logging. Regression tests use a synthetic credenti
 to check both normal output and reflected-secret failures; no real PAT is used
 in the fixtures. GitHub's secret masking is an additional log protection.
 
-The workflow tests first, collects data second, uploads the site artifact only
-after success, and deploys only after a successful build. Failed jobs do not
-deploy. It runs on `master` pushes, manually, and every six hours (UTC; GitHub
+The workflow tests first, then builds the site (including the CV PDFs) and
+collects data. Collection is **non-blocking**: if it fails, the build emits a
+warning annotation and a job-summary note, deploys the site without
+`projects-status.json`, and the page hides the roadmap block. A Project board
+problem therefore removes the roadmap from the live site until the next
+successful run, but never blocks content changes. Failed tests or CV
+generation still stop the deploy. It runs on `master` pushes, manually, and every six hours (UTC; GitHub
 may delay scheduled runs). PRs run offline tests only, without secrets or deploys.
 Updates to other repositories/Project fields become visible on the next run.
 The displayed UTC timestamp identifies the last successful data collection.
