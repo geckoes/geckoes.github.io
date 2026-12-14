@@ -35,6 +35,7 @@ function fixture() {
 
 async function run(data, options = {}) {
   const container = new Element("div");
+  container.parentElement = new Element("div");
   const requests = [];
   vm.runInNewContext(fs.readFileSync("projects-status.js", "utf8"), {
     document: {
@@ -67,9 +68,9 @@ test("renders acceptance cards, one accessible progress bar and source timestamp
   assert.equal(bars[0].value, 2);
   assert.equal(bars[0].max, 8);
   assert.match(bars[0].attributes["aria-label"], /25% \(2\/8\)/);
-  assert(nodes.some(n => n.textContent === "PRIMARY · DEVELOPMENT"));
-  assert(nodes.some(n => n.textContent === "NEXT · DISCOVERY"));
-  assert(nodes.some(n => n.textContent === "INCUBATING · DISCOVERY"));
+  assert(nodes.some(n => n.textContent === "Current focus · In development"));
+  assert(nodes.some(n => n.textContent === "Up next · Planning"));
+  assert(nodes.some(n => n.textContent === "Exploring · Planning"));
   assert(nodes.some(n => n.textContent === "M02 — API Robustness"));
   assert(nodes.some(n => n.textContent === "Target: MVP"));
   assert(nodes.some(n => n.tag === "time" && n.dateTime === fixture().updated_at));
@@ -108,6 +109,7 @@ test("HTTP and network failure produce a readable fallback", async () => {
   for (const options of [{ error: true }, { httpError: true }]) {
     const { container } = await run(fixture(), options);
     assert.match(container.children[0].textContent, /temporarily unavailable/);
+    assert.equal(container.parentElement.hidden, true);
   }
 });
 

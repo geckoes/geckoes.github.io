@@ -1,0 +1,73 @@
+/* Curriculum vitae: readable on screen, printed to A4 PDF by the publish workflow. */
+:root {
+  --fg: #1a1a1a;
+  --fg-muted: #555;
+  --accent: #1e3a8a;
+  --rule: #d9d9d9;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Liberation Sans",
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.42;
+}
+
+main {
+  max-width: 190mm;
+  margin: 0 auto;
+  padding: 12mm 10mm;
+}
+
+h1 { font-size: 20pt; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+
+.role { font-size: 11.5pt; margin: 0.1rem 0 0.35rem; }
+
+.contact { margin: 0; color: var(--fg-muted); }
+.contact a { color: inherit; }
+.availability { margin: 0.35rem 0 0; font-style: italic; }
+
+h2 {
+  font-size: 9.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.15rem;
+  margin: 1.1rem 0 0.55rem;
+}
+
+h3 { font-size: 10.5pt; font-weight: 600; margin: 0; }
+
+.entry { margin-bottom: 0.7rem; break-inside: avoid; }
+.meta { margin: 0 0 0.2rem; color: var(--fg-muted); }
+
+ul { margin: 0.15rem 0 0.2rem; padding-left: 1.1rem; }
+li { margin-bottom: 0.15rem; }
+
+p { margin: 0 0 0.3rem; }
+
+a { color: var(--accent); text-decoration: none; }
+
+.page-break { break-before: page; }
+
+.screen-only {
+  margin: 0 0 1rem;
+  font-size: 9.5pt;
+  color: var(--fg-muted);
+}
+
+@page { size: A4; margin: 12mm 13mm; }
+
+@media print {
+  main { max-width: none; padding: 0; }
+  .screen-only { display: none; }
+}
